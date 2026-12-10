@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+// Opcoes da primeira etapa da jornada.
 const sonhos = [
   {
     id: 'aposentadoria',
@@ -26,13 +27,15 @@ const initialData = {
   idade: '',
   contribuicao: '',
   valorMensal: '',
-  horizonte: '',
-  prioridade: '',
+  objetivo: 'rendimento-anual',
+  rendimentoAnual: '10',
+  valorTotal: '',
 }
 
+// Icones SVG compartilhados pelas telas.
 function Icon({ name, className = '' }) {
   const sharedProps = {
-    className: `icon ${className}`.trim(),
+    className: `icone ${className}`.trim(),
     viewBox: '0 0 24 24',
     fill: 'none',
     'aria-hidden': true,
@@ -89,52 +92,37 @@ function Icon({ name, className = '' }) {
   )
 }
 
-function Brand() {
-  return (
-    <a className="brand" href="#inicio" aria-label="Jornada Yoke — início">
-      <span className="brand-mark" aria-hidden="true">y</span>
-      <span>yoke</span>
-    </a>
-  )
-}
-
 function Progress({ step, label = 'Etapa' }) {
   return (
-    <div className="progress" aria-label={`${label} ${step} de 3`}>
-      <div className="progress-label">
-        <span>{label} {step} de 3</span>
-      </div>
-      <div
-        className="progress-track"
-        role="progressbar"
-        aria-valuemin="1"
-        aria-valuemax="3"
-        aria-valuenow={step}
-        aria-label={`Etapa ${step} de 3`}
-      >
-        <span style={{ width: `${(step / 3) * 100}%` }} />
-      </div>
+    <div className="progresso" role="img" aria-label={`${label} ${step} de 3`}>
+      {[1, 2, 3].map((currentStep) => (
+        <span
+          key={currentStep}
+          className={`ponto-progresso${currentStep === step ? ' ponto-progresso-ativo' : ''}`}
+          aria-hidden="true"
+        />
+      ))}
     </div>
   )
 }
 
 function WelcomeScreen({ data, onChoose, onNext }) {
   return (
-    <div className="welcome-screen" id="inicio">
-      <main className="welcome-main">
-        <div className="welcome-heading">
-          <p className="welcome-brand">AJ1</p>
+    <div className="tela-boas-vindas" id="inicio">
+      <main className="conteudo-boas-vindas">
+        <div className="cabecalho-boas-vindas">
+          <h1 className="marca-boas-vindas">AJ1</h1>
           <h1>Meu Futuro Yoke</h1>
           <p>Olá! Para começar, conte pra gente: qual o seu maior sonho?</p>
         </div>
 
-        <div className="dream-options" role="radiogroup" aria-label="Escolha seu maior sonho">
+        <div className="opcoes-sonho" role="radiogroup" aria-label="Escolha seu maior sonho">
           {sonhos.map((sonho) => {
             const selected = data.sonho === sonho.id
 
             return (
               <button
-                className={`dream-card${selected ? ' dream-card-selected' : ''}`}
+                className={`cartao-sonho${selected ? ' cartao-sonho-selecionado' : ''}`}
                 type="button"
                 role="radio"
                 aria-checked={selected}
@@ -144,25 +132,25 @@ function WelcomeScreen({ data, onChoose, onNext }) {
                   onNext()
                 }}
               >
-                <span className={`dream-icon dream-icon-${sonho.id}`}>
+                <span className={`icone-sonho icone-sonho-${sonho.id}`}>
                   <Icon name={sonho.icone} />
                 </span>
-                <span className="dream-copy">
-                  <span className="dream-title">{sonho.titulo}</span>
-                  <span className="dream-description">{sonho.descricao}</span>
+                <span className="texto-sonho">
+                  <span className="titulo-sonho">{sonho.titulo}</span>
+                  <span className="descricao-sonho">{sonho.descricao}</span>
                 </span>
               </button>
             )
           })}
         </div>
 
-        <div className="welcome-bottom">
-          <div className="step-dots" aria-label="Passo 1 de 3">
-            <span className="step-dot step-dot-active" />
-            <span className="step-dot" />
-            <span className="step-dot" />
+        <div className="rodape-boas-vindas">
+          <div className="pontos-etapa" aria-label="Passo 1 de 3">
+            <span className="ponto-etapa ponto-etapa-ativo" />
+            <span className="ponto-etapa" />
+            <span className="ponto-etapa" />
           </div>
-          <span className="step-caption">Passo 1 de 3</span>
+          <span className="legenda-etapa">Passo 1 de 3</span>
         </div>
       </main>
     </div>
@@ -180,22 +168,22 @@ function FormShell({
   buttonText = 'Continuar',
 }) {
   return (
-    <div className="journey-screen">
-      <header className="journey-topbar">
-        <button className="back-button" type="button" onClick={onBack} aria-label="Voltar">
+    <div className="tela-jornada">
+      <header className="barra-superior-jornada">
+        <button className="botao-voltar" type="button" onClick={onBack} aria-label="Voltar">
           <Icon name="voltar" />
         </button>
-        <span className="journey-title">{topTitle}</span>
-        <span className="journey-topbar-spacer" aria-hidden="true" />
+        <span className="titulo-jornada">{topTitle}</span>
+        <span className="espaco-barra-jornada" aria-hidden="true" />
       </header>
-      <main className="form-main">
-        <div className="form-card">
+      <main className="conteudo-formulario">
+        <div className="cartao-formulario">
           <Progress step={step} />
           <h1>{title}</h1>
-          {subtitle && <p className="form-subtitle">{subtitle}</p>}
+          {subtitle && <p className="subtitulo-formulario">{subtitle}</p>}
           <form onSubmit={onSubmit}>
             {children}
-            <button className="button button-green form-submit" type="submit">
+            <button className="botao botao-verde botao-enviar" type="submit">
               {buttonText} <Icon name="seta" />
             </button>
           </form>
@@ -219,7 +207,7 @@ function AboutYouScreen({ data, onChange, onBack, onNext }) {
       onBack={onBack}
       onSubmit={submit}
     >
-      <div className="field">
+      <div className="campo">
         <label htmlFor="idade">Quantos anos você tem hoje?</label>
         <input
           id="idade"
@@ -233,12 +221,12 @@ function AboutYouScreen({ data, onChange, onBack, onNext }) {
           required
         />
       </div>
-      <div className="field">
-        <label className="label-with-info" htmlFor="contribuicao">
+      <div className="campo">
+        <label className="rotulo-com-informacao" htmlFor="contribuicao">
           Há quanto tempo você contribui?
-          <span className="info-tip">
+          <span className="dica-informacao">
             <Icon name="info" />
-            <span className="info-tooltip" role="tooltip">
+            <span className="dica-flutuante" role="tooltip">
               Considere o tempo total em que você contribuiu para a previdência.
             </span>
           </span>
@@ -255,7 +243,7 @@ function AboutYouScreen({ data, onChange, onBack, onNext }) {
           required
         />
       </div>
-      <div className="field">
+      <div className="campo">
         <label htmlFor="valorMensal">Quanto você gostaria de receber por mês no futuro?</label>
         <input
           id="valorMensal"
@@ -271,222 +259,197 @@ function AboutYouScreen({ data, onChange, onBack, onNext }) {
   )
 }
 
-function HorizonScreen({ data, onChange, onBack, onNext }) {
+function ObjectiveScreen({ data, onChange, onBack, onContinue }) {
+  const isAnnualReturn = data.objetivo === 'rendimento-anual'
+  const fieldName = isAnnualReturn ? 'rendimentoAnual' : 'valorTotal'
+
   function submit(event) {
     event.preventDefault()
-    onNext()
+    onContinue()
   }
 
   return (
-    <FormShell
-      step={2}
-      topTitle="Planeje seu futuro"
-      title="Seu horizonte"
-      subtitle="Escolha um prazo que combine com o seu momento."
-      onBack={onBack}
-      onSubmit={submit}
-    >
-      <div className="field">
-        <label htmlFor="horizonte">Quando você imagina realizar esse plano?</label>
-        <div className="select-wrap">
-          <select
-            id="horizonte"
-            value={data.horizonte}
-            onChange={(event) => onChange('horizonte', event.target.value)}
-            required
-          >
-            <option value="" disabled>Selecione uma opção</option>
-            <option value="Curto prazo">Curto prazo</option>
-            <option value="Médio prazo">Médio prazo</option>
-            <option value="Longo prazo">Longo prazo</option>
-          </select>
-          <span aria-hidden="true">⌄</span>
-        </div>
-      </div>
-      <p className="field-hint">Você poderá rever seu planejamento sempre que precisar.</p>
-    </FormShell>
-  )
-}
-
-function FocusIllustration() {
-  return (
-    <svg
-      className="focus-illustration"
-      viewBox="0 0 300 180"
-      role="img"
-      aria-label="Ilustração de uma planta crescendo em um vaso"
-    >
-      <path className="illustration-sun" d="M238 35a20 20 0 1 0 0 40 20 20 0 0 0 0-40Z" />
-      <path className="illustration-line" d="M42 148h216" />
-      <path className="illustration-pot" d="m117 119 8 29h50l8-29h-66Z" />
-      <path className="illustration-stem" d="M150 119V74m0 23c-21 0-30-10-30-25 18-1 30 7 30 25Zm0-10c0-17 10-27 28-28 1 17-9 28-28 28Z" />
-      <path className="illustration-leaf" d="M120 72c0 15 12 25 30 25m28-22c-1 17-10 27-28 28" />
-      <circle className="illustration-dot" cx="73" cy="54" r="3" />
-      <circle className="illustration-dot" cx="218" cy="111" r="3" />
-    </svg>
-  )
-}
-
-function PriorityScreen({ data, onChange, onBack, onNext }) {
-  function submit(event) {
-    event.preventDefault()
-    onNext()
-  }
-
-  return (
-    <FormShell
-      step={2}
-      topTitle="Planeje seu futuro"
-      title="O que importa para você?"
-      subtitle="Uma última reflexão para deixar seu plano com a sua cara."
-      onBack={onBack}
-      onSubmit={submit}
-      buttonText="Ver resultados"
-    >
-      <FocusIllustration />
-      <div className="field">
-        <label htmlFor="prioridade">O que você quer priorizar no seu futuro?</label>
-        <input
-          id="prioridade"
-          type="text"
-          placeholder="Escreva sua resposta"
-          value={data.prioridade}
-          onChange={(event) => onChange('prioridade', event.target.value)}
-          required
-        />
-      </div>
-    </FormShell>
-  )
-}
-
-function ResultRow({ label, value }) {
-  return (
-    <div className="result-row">
-      <dt>{label}</dt>
-      <dd>{value || 'Não informado'}</dd>
-    </div>
-  )
-}
-
-function ResultsScreen({ data, onBack }) {
-  const dreamTitle = sonhos.find((sonho) => sonho.id === data.sonho)?.titulo ?? 'Não informado'
-
-  return (
-    <div className="journey-screen">
-      <header className="journey-topbar">
-        <button className="back-button" type="button" onClick={onBack} aria-label="Voltar">
+    <div className="tela-jornada">
+      <header className="barra-superior-jornada">
+        <button className="botao-voltar" type="button" onClick={onBack} aria-label="Voltar">
           <Icon name="voltar" />
         </button>
-        <Brand />
-        <span className="journey-topbar-spacer" aria-hidden="true" />
+        <span className="titulo-jornada">Yoke Seguros</span>
+        <span className="espaco-barra-jornada" aria-hidden="true" />
       </header>
-      <main className="results-main">
-        <div className="results-card">
-          <Progress step={3} />
-          <p className="form-kicker">SUA JORNADA YOKE</p>
-          <h1>Seus planos, do seu jeito.</h1>
-          <p className="form-subtitle">
-            Aqui está o que você compartilhou com a gente. Nenhum cálculo foi realizado.
-          </p>
-          <dl className="results-list">
-            <ResultRow label="Seu maior sonho" value={dreamTitle} />
-            <ResultRow label="Sua idade" value={data.idade ? `${data.idade} anos` : ''} />
-            <ResultRow
-              label="Tempo de contribuição"
-              value={data.contribuicao ? `${data.contribuicao} anos` : ''}
-            />
-            <ResultRow label="Valor mensal desejado" value={data.valorMensal} />
-            <ResultRow label="Horizonte do plano" value={data.horizonte} />
-            <ResultRow label="Sua prioridade" value={data.prioridade} />
-          </dl>
+      <main className="conteudo-formulario">
+        <div className="cartao-formulario">
+          <Progress step={2} />
+          <h1>Qual é o seu objetivo?</h1>
+          <form className="formulario-objetivo" onSubmit={submit}>
+            <div className="cartao-opcoes-objetivo" role="group" aria-label="Escolha seu objetivo">
+              <button
+                className={`opcao-objetivo${isAnnualReturn ? ' opcao-objetivo-ativa' : ''}`}
+                type="button"
+                aria-pressed={isAnnualReturn}
+                onClick={() => onChange('objetivo', 'rendimento-anual')}
+              >
+                Rendimento Anual
+              </button>
+              <button
+                className={`opcao-objetivo${!isAnnualReturn ? ' opcao-objetivo-ativa' : ''}`}
+                type="button"
+                aria-pressed={!isAnnualReturn}
+                onClick={() => onChange('objetivo', 'valor-total')}
+              >
+                Valor Total
+              </button>
+            </div>
+            <div className="campo campo-objetivo">
+              <label htmlFor="valorObjetivo">
+                {isAnnualReturn
+                  ? 'Quanto você espera que seu dinheiro renda por ano?'
+                  : 'Qual valor total você deseja alcançar?'}
+              </label>
+              <div className="campo-com-sufixo">
+                <input
+                  id="valorObjetivo"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputMode="decimal"
+                  value={data[fieldName]}
+                  onChange={(event) => onChange(fieldName, event.target.value)}
+                  required
+                />
+                <span className="sufixo-campo">{isAnnualReturn ? '%' : 'R$'}</span>
+              </div>
+              {isAnnualReturn && (
+                <p className="ajuda-rendimento">
+                  Ex: 10% ao ano é um bom rendimento, parecido com o CDI hoje
+                </p>
+              )}
+            </div>
+            <button className="botao botao-continuar-objetivo" type="submit">
+              Continuar <Icon name="seta" />
+            </button>
+          </form>
         </div>
       </main>
     </div>
   )
 }
 
-function App() {
+function IlustracaoArvore() {
+  return (
+    <div className="imagem-sucesso">
+      <img
+        className="ilustracao-sucesso"
+        src="/arvore-sucessao.jpg"
+        alt="Árvore simbolizando segurança para sua família"
+      />
+    </div>
+  )
+}
+
+function SuccessScreen({ onBack, onRecommendations }) {
+  return (
+    <div className="tela-jornada">
+      <header className="barra-superior-jornada">
+        <button className="botao-voltar" type="button" onClick={onBack} aria-label="Voltar">
+          <Icon name="voltar" />
+        </button>
+        <span className="titulo-jornada">Sucessão</span>
+        <span className="espaco-barra-jornada" aria-hidden="true" />
+      </header>
+      <main className="conteudo-sucesso">
+        <IlustracaoArvore />
+        <div className="texto-sucesso">
+          <h1>Deixe segurança para sua família</h1>
+          <p>
+            Com a Yoke, seu dinheiro pode virar uma herança para quem você ama, e você ainda tem
+            liberdade para usar se precisar.
+          </p>
+        </div>
+      </main>
+      <footer className="rodape-sucesso">
+        <button
+          className="botao botao-recomendacoes"
+          type="button"
+          onClick={onRecommendations}
+        >
+          Ver Recomendações
+        </button>
+      </footer>
+    </div>
+  )
+}
+
+// Moldura visual compartilhada por todas as etapas.
+function DeviceFrame({ children }) {
+  return (
+    <div className="palco-tela palco-tela-unica">
+      <div className="moldura-tela">{children}</div>
+    </div>
+  )
+}
+
+function App({ onRecommendations }) {
   const [screen, setScreen] = useState(0)
   const [data, setData] = useState(initialData)
 
-  function updateData(field, value) {
-    setData((current) => ({ ...current, [field]: value }))
+  // Atualiza somente o campo alterado pelo usuario.
+  function updateData(campo, value) {
+    setData((current) => ({ ...current, [campo]: value }))
   }
 
+  // Controla a navegacao e volta o conteudo ao inicio da tela.
   function goTo(nextScreen) {
-    setScreen(Math.max(0, Math.min(4, nextScreen)))
+    setScreen(Math.max(0, Math.min(3, nextScreen)))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (screen === 0) {
     return (
-      <div className="device-stage device-stage-single">
-        <div className="device-frame">
-          <WelcomeScreen
-            data={data}
-            onChoose={(sonho) => updateData('sonho', sonho)}
-            onNext={() => goTo(1)}
-          />
-        </div>
-      </div>
+      <DeviceFrame>
+        <WelcomeScreen
+          data={data}
+          onChoose={(sonho) => updateData('sonho', sonho)}
+          onNext={() => goTo(1)}
+        />
+      </DeviceFrame>
     )
   }
 
   if (screen === 1) {
     return (
-      <div className="device-stage device-stage-single">
-        <div className="device-frame">
-          <AboutYouScreen
-            data={data}
-            onChange={updateData}
-            onBack={() => goTo(0)}
-            onNext={() => goTo(2)}
-          />
-        </div>
-      </div>
+      <DeviceFrame>
+        <AboutYouScreen
+          data={data}
+          onChange={updateData}
+          onBack={() => goTo(0)}
+          onNext={() => goTo(2)}
+        />
+      </DeviceFrame>
     )
   }
 
   if (screen === 2) {
     return (
-      <div className="device-stage device-stage-single">
-        <div className="device-frame">
-          <HorizonScreen
-            data={data}
-            onChange={updateData}
-            onBack={() => goTo(1)}
-            onNext={() => goTo(3)}
-          />
-        </div>
-      </div>
+      <DeviceFrame>
+        <ObjectiveScreen
+          data={data}
+          onChange={updateData}
+          onBack={() => goTo(1)}
+          onContinue={() => goTo(3)}
+        />
+      </DeviceFrame>
     )
   }
 
   if (screen === 3) {
     return (
-      <div className="device-stage device-stage-single">
-        <div className="device-frame">
-          <PriorityScreen
-            data={data}
-            onChange={updateData}
-            onBack={() => goTo(2)}
-            onNext={() => goTo(4)}
-          />
-        </div>
-      </div>
-    )
-  }
-
-  if (screen === 4) {
-    return (
-      <div className="device-stage device-stage-single">
-        <div className="device-frame">
-          <ResultsScreen
-            data={data}
-            onBack={() => goTo(3)}
-          />
-        </div>
-      </div>
+      <DeviceFrame>
+        <SuccessScreen
+          onBack={() => goTo(2)}
+          onRecommendations={onRecommendations}
+        />
+      </DeviceFrame>
     )
   }
 }
